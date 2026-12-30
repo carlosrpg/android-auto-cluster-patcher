@@ -15,7 +15,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The APK itself is never built here: it needs the manufacturer's app, which must not reach this repository.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -49,7 +48,9 @@ jobs:
             done
           done
 
-  # A release for each new VERSION_NAME in patch.sh: a zip of this project, to be run on the visitor's own APK.
+  # Every merge to main: the signed APK and a zip of this project, as version 0.3.<commits on main>.
+  # The car's own app comes encrypted from the draft release car-input, which only the repository's token can read.
+  # Secrets: RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD, INPUT_KEY.
   release:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -58,18 +59,52 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - name: Create the release if this version has none
+        with:
+          fetch-depth: 0 # the version is main's commit count
+      - name: Version
+        run: |
+          count=$(git rev-list --count HEAD)
+          sed -i "s/^VERSION_CODE=[0-9]* VERSION_NAME=[0-9.]*$/VERSION_CODE=$((4100 + count)) VERSION_NAME=0.3.$count/" patch.sh
+          grep -qx "VERSION_CODE=$((4100 + count)) VERSION_NAME=0.3.$count" patch.sh
+          echo "VERSION=0.3.$count" >> "$GITHUB_ENV"
+      - name: The car's app and apktool
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_KEY: ${{ secrets.INPUT_KEY }}
+        run: |
+          gh release download car-input --pattern car-input.enc --dir "$RUNNER_TEMP"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in "$RUNNER_TEMP/car-input.enc" -out "$RUNNER_TEMP/in.apk" -pass env:INPUT_KEY
+          echo "$(sed -n 's/^KNOWN=\([0-9a-f]*\).*/\1/p' patch.sh)  $RUNNER_TEMP/in.apk" | sha256sum -c -
+          curl -fsSL -o "$RUNNER_TEMP/apktool.jar" https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+          echo "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  $RUNNER_TEMP/apktool.jar" | sha256sum -c -
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" # else patch.sh would sign with a new key, and the car would refuse the update
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/release.keystore" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > signing.properties
+          apk="$RUNNER_TEMP/AndroidAuto-Cluster-$VERSION.apk"
+          JAVA_HOME="$JAVA_HOME_17_X64" APKTOOL="$RUNNER_TEMP/apktool.jar" bash patch.sh "$RUNNER_TEMP/in.apk" "$apk"
+          rm signing.properties "$RUNNER_TEMP/release.keystore"
+          for dex in classes.dex classes2.dex; do
+            unzip -p "$apk" $dex > "$RUNNER_TEMP/dex"
+            if grep -qaE 'MIIE[A-Za-z0-9+/]{20}' "$RUNNER_TEMP/dex"; then echo "A private key is in $dex"; exit 1; fi
+          done
+      - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -n 's/^VERSION_CODE=[0-9]* VERSION_NAME=\([0-9.]*\)$/\1/p' patch.sh)
-          test -n "$version"
-          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already out"; exit 0; fi
-          name="android-auto-cluster-patcher-$version"
-          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD
-          gh release create "v$version" "$name.zip" --target "$GITHUB_SHA" --title "v$version" --notes "Baixe \`$name.zip\` e siga [a página](https://carlosrpg.github.io/android-auto-cluster-patcher/#setup-section). O APK desta versão, quando anexado, não traz as chaves da montadora: ele as lê do app original do carro.
+          if gh release view "v$VERSION" > /dev/null 2>&1; then echo "v$VERSION is already out"; exit 0; fi
+          name="android-auto-cluster-patcher-$VERSION"
+          tree=$(git -c user.name=ci -c user.email=ci@localhost stash create) # with this version in patch.sh
+          git archive --format=zip --prefix="$name/" -o "$RUNNER_TEMP/$name.zip" "$tree"
+          gh release create "v$VERSION" "$RUNNER_TEMP/AndroidAuto-Cluster-$VERSION.apk" "$RUNNER_TEMP/$name.zip" --target "$GITHUB_SHA" --title "v$VERSION" --notes "**Para instalar ou atualizar no carro:** \`AndroidAuto-Cluster-$VERSION.apk\`. A primeira instalação passa pela [página](https://carlosrpg.github.io/android-auto-cluster-patcher/#setup-section). O zip é só o código.
 
-          Download \`$name.zip\` and follow [the page](https://carlosrpg.github.io/android-auto-cluster-patcher/en/#setup-section). This version's APK, when attached, has none of the manufacturer's keys: it reads them from the car's own app."
+          **To install or update in the car:** \`AndroidAuto-Cluster-$VERSION.apk\`. The first install goes through the [page](https://carlosrpg.github.io/android-auto-cluster-patcher/en/#setup-section). The zip is only the code."
 
   pages:
     needs: check

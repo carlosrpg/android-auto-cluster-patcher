@@ -6,7 +6,7 @@ Transforma o receptor de Android Auto que já vem no Jaecoo 7 em um app comum qu
 
 *Turns the Jaecoo 7's own Android Auto receiver into an ordinary app that also draws on the instrument cluster. The English page above explains the features, limits and setup.*
 
-> **O APK pronto, quando há, está na release.** Ele contém código da montadora, mas não as chaves dela para o Android Auto: o app as lê do original, que continua no carro. Para gerar o seu, copie o original do seu carro e use este repositório.
+> **O APK pronto está na release.** Ele contém código da montadora, mas não as chaves dela para o Android Auto: o app as lê do original, que continua no carro. Para gerar o seu, copie o original do seu carro e use este repositório.
 
 ## O que muda
 
@@ -71,7 +71,7 @@ adb shell pm disable-user --user 0 com.carlosrpg.autosink
 | `stubs/` | Só para compilar `src/`; não vão para o APK |
 | `docs/` | A página. `docs/car-setup.sh` é gerado por `docs/installer/build-installer.sh` |
 
-Para lançar uma versão, suba `VERSION_CODE` e `VERSION_NAME` em `patch.sh` e envie para `main`: o CI cria a release com o zip do projeto.
+Cada merge no `main` publica uma release com o APK assinado e o zip do projeto, como versão `0.3.<commits do main>`. O número em `patch.sh` vale só para o APK gerado em casa.
 
 ## Aviso
 
