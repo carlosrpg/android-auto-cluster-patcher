@@ -328,7 +328,7 @@ for path in SMALI.glob("com/desaysv/ivi/extra/project/carconfig/*.smali"):
     if new != text:
         path.write_bytes(new.encode("utf-8"))
 
-# Wireless: use the hotspot the car already runs (src/.../Hotspot.java), never reconfigure it.
+# Wireless: use the car's own hotspot (src/.../Hotspot.java): switched on when it is off, never reconfigured.
 HOT = "Lcom/carlosrpg/autosink/Hotspot;"
 path = SMALI / "com/desaysv/auto/projection/repository/local/WifiManager.smali"
 text = path.read_text(encoding="utf-8")
@@ -341,6 +341,9 @@ if HOT not in text:
         code = call + "    move-result-object v0\n    if-eqz v0, :stock\n" + (ret or "    return-object v0\n") + "    :stock\n"
         text, n = re.subn(r"(\.method public " + name + r"\(\)" + re.escape(sig) + r"\n    \.locals \d+\n)", lambda m: m[1] + code, text)
         assert n == 1, name
+    # Called when a phone asks for Android Auto and the hotspot is off; the receiver then waits for it to come on.
+    text, n = re.subn(r"(\.method public openAp\(\)V\n    \.locals 1\n)", lambda m: m[1] + f"    invoke-static {{}}, {HOT}->open()V\n    return-void\n", text)
+    assert n == 1, "openAp"
     path.write_bytes(text.encode("utf-8"))
 
 # Vehicle data: read instead of subscribed (src/.../Vehicle.java).
