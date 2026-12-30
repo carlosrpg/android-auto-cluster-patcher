@@ -8,7 +8,7 @@
 # Signing: signing.properties next to this script (gitignored: storeFile, storePassword, keyAlias, keyPassword), else
 #        my.keystore, created on the first run. Keep it: only the same key can update the app on the car.
 set -euo pipefail
-VERSION_CODE=4005 VERSION_NAME=0.3.1
+VERSION_CODE=4006 VERSION_NAME=0.3.2
 KNOWN=633fc0766c0ddc4262e208fdf256940f95b5d7a7cf19435133e020f65f68896b # c7a3c63_2026-03-05-g7ph-v41, firmware SOP6
 
 HERE=$(cd "$(dirname "$0")" && pwd)

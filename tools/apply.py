@@ -119,6 +119,13 @@ assert m and m[0].count("    return-object v0\n") == 1
 text = text.replace(m[0], m[0].replace("    return-object v0\n", f"    invoke-static {{v0}}, {OPT}->margins([I)[I\n    move-result-object v0\n    return-object v0\n"))
 path.write_bytes(text.encode("utf-8"))
 
+# The car's phone app asks the receiver to leave (UI 6) on any Bluetooth call, dictation on the phone included, and to come
+# back after it: it takes the call for another phone's, as only the system may set sys.androidauto.phone.btaddr. Stay.
+edit(AA + "repository/third/ThirdPartDataManager.smali", ("""    const-class v0, Lcom/desaysv/auto/projection/MainActivity;
+
+    invoke-virtual {p1, v0}, Lg/b;->a(Ljava/lang/Class;)V
+""", ""))
+
 # 3. Privileged calls.
 SAFE = "Lcom/carlosrpg/autosink/Safe;"
 STATIC = {"Landroid/os/SystemProperties;", "Landroid/provider/Settings$System;", "Lcom/android/internal/util/ArrayUtils;"}
@@ -131,6 +138,7 @@ TARGETS = [
     (r"Landroid/bluetooth/BluetoothAdapter;", r"setScanMode|enable|getAddress"),
     (r"Landroid/bluetooth/BluetoothDevice;", r"setPairingConfirmation|createBond|removeBond"),
     (r"Landroid/bluetooth/BluetoothHeadsetClient;", r"connect|disconnect|getCurrentCalls"),
+    (r"Landroid/bluetooth/BluetoothHeadsetClientCall;", r"getDevice"),
     (r"Landroid/bluetooth/BluetoothA2dpSink;", r"connect|disconnect|getPriority|setPriority"),
     (r"Landroid/hardware/usb/UsbDeviceConnection;", r"resetDevice"),
     (r"Landroid/view/WindowManager;", r"addView|removeView|removeViewImmediate"),
@@ -161,6 +169,9 @@ REPLACED = {
         f"    invoke-static {{}}, {OWN}CarAudio;->topSource()I", "    move-result v0", "    return v0"],
     ("SystemProperties", "set"): [
         f"    invoke-static {{p0, p1}}, {OWN}Props;->set(Ljava/lang/String;Ljava/lang/String;)V", "    return-void"],
+    ("BluetoothHeadsetClientCall", "getDevice"): [
+        f"    invoke-static {{p0}}, {OWN}Calls;->device(Landroid/os/Parcelable;)Landroid/bluetooth/BluetoothDevice;",
+        "    move-result-object v0", "    return-object v0"],
     # The car's own address reads as a fixed fake one: use the saved one, or none, which makes the receiver skip it.
     ("BluetoothAdapter", "getAddress"): [
         '    const-string v0, "bluetooth"', f"    invoke-static {{v0}}, {OWN}Hotspot;->get(Ljava/lang/String;)Ljava/lang/String;",
