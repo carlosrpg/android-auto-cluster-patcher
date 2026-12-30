@@ -67,9 +67,9 @@ jobs:
           if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already out"; exit 0; fi
           name="android-auto-cluster-patcher-$version"
           git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD
-          gh release create "v$version" "$name.zip" --target "$GITHUB_SHA" --title "v$version" --notes "Baixe \`$name.zip\` e siga [a página](https://carlosrpg.github.io/android-auto-cluster-patcher/#setup-section). O APK não é distribuído: ele é gerado a partir do app do seu próprio carro.
+          gh release create "v$version" "$name.zip" --target "$GITHUB_SHA" --title "v$version" --notes "Baixe \`$name.zip\` e siga [a página](https://carlosrpg.github.io/android-auto-cluster-patcher/#setup-section). O APK desta versão, quando anexado, não traz as chaves da montadora: ele as lê do app original do carro.
 
-          Download \`$name.zip\` and follow [the page](https://carlosrpg.github.io/android-auto-cluster-patcher/en/#setup-section). The APK is not distributed: you build it from your own car's app."
+          Download \`$name.zip\` and follow [the page](https://carlosrpg.github.io/android-auto-cluster-patcher/en/#setup-section). This version's APK, when attached, has none of the manufacturer's keys: it reads them from the car's own app."
 
   pages:
     needs: check

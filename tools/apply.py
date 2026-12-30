@@ -7,6 +7,7 @@ Privileged calls: `invoke-virtual {regs}, Lcls;->m(args)R` becomes
 call and, if it is refused, logs it (tag AASinkSafe) and returns a default.
 Every edit fails the build when it does not find what it expects.
 """
+import hashlib
 import re
 import shutil
 import sys
@@ -125,6 +126,20 @@ edit(AA + "repository/third/ThirdPartDataManager.smali", ("""    const-class v0,
 
     invoke-virtual {p1, v0}, Lg/b;->a(Ljava/lang/Class;)V
 """, ""))
+
+# The manufacturer's private keys stay out of the APK: the app reads them from the car's own receiver (src/.../OemKey.java).
+KEY = re.compile(r'    const-string(?:/jumbo)? (v\d|v1[0-5]|p\d), "(MIIE[^"]*)"\n')
+keys = 0
+for path in SMALI.glob("**/*.smali"):
+    text = path.read_text(encoding="utf-8")
+    new, n = KEY.subn(lambda m: f'    const-string {m[1]}, "{hashlib.sha256(m[2].replace(chr(92) + "n", chr(10)).encode()).hexdigest()}"\n'
+                      f"    invoke-static {{{m[1]}}}, Lcom/carlosrpg/autosink/OemKey;->get(Ljava/lang/String;)Ljava/lang/String;\n"
+                      f"    move-result-object {m[1]}\n", text)
+    keys += n
+    if n:
+        path.write_bytes(new.encode("utf-8"))
+    assert '"MIIE' not in new, path
+assert keys == 4, keys
 
 # 3. Privileged calls.
 SAFE = "Lcom/carlosrpg/autosink/Safe;"

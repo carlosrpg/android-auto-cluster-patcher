@@ -6,7 +6,7 @@ Transforma o receptor de Android Auto que já vem no Jaecoo 7 em um app comum qu
 
 *Turns the Jaecoo 7's own Android Auto receiver into an ordinary app that also draws on the instrument cluster. The English page above explains the features, limits and setup.*
 
-> **Não há APK para baixar.** O app contém código da montadora e a chave que identifica o carro para o Android Auto. Este repositório tem só a modificação: você copia o original do seu carro e gera o seu. Não publique o resultado.
+> **O APK pronto, quando há, está na release.** Ele contém código da montadora, mas não as chaves dela para o Android Auto: o app as lê do original, que continua no carro. Para gerar o seu, copie o original do seu carro e use este repositório.
 
 ## O que muda
 
