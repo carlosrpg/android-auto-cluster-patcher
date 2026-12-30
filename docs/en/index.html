@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Auto on the Jaecoo 7's cluster</title>
+<meta name="description" content="Bring Android Auto to the Jaecoo 7&#x27;s instrument cluster. Build your own app, then install it and switch from the browser over USB.">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%231a73e8'/%3E%3Cpath d='M6.500 16a7 7 0 1 1 11 0M12 13l3-3' stroke='%23fff' stroke-width='1.800' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="alternate" hreflang="pt-BR" href="../">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#"><i aria-hidden="true"></i>Android Auto on the cluster</a>
+  <nav><a href="#recursos">Features</a><a href="#limites">Limitations</a><a href="#faq">FAQ</a><a class="cta" href="#setup-section">Set up</a><a class="lang" href="../" hreflang="pt-BR" lang="pt-BR">PT</a></nav>
+</div></header>
+<main>
+  <section class="hero glow"><div class="wrap">
+    <div>
+      <div class="eyebrow">Jaecoo 7 · Android Automotive 11</div>
+      <h1>Your phone's map, <em>right behind the wheel</em>.</h1>
+      <p class="lead">The Android Auto that ships with the Jaecoo 7, modified to draw on the instrument cluster too. The phone sends two pictures: the usual one on the centre screen, and a map just for the cluster.</p>
+      <div class="actions"><a class="btn primary" href="#setup-section">Set up from this page</a><a class="btn" href="https://github.com/carlosrpg/android-auto-cluster-patcher">Code on GitHub</a></div>
+    </div>
+    <figure class="stage" data-cluster="on" data-full="on" style="margin:0">
+      <div class="bezel cluster"><svg viewBox="0 0 640 240" role="img" aria-label="Illustration of the instrument cluster"><g class="other-cluster" data-on><rect width="640" height="240" fill="#10141b"/><circle cx="150" cy="120" r="74" fill="none" stroke="#2f6bff" stroke-width="6"/><circle cx="490" cy="120" r="74" fill="none" stroke="#3ddc97" stroke-width="6"/><text x="150" y="134" fill="#eef2f7" font-size="44" font-weight="700" text-anchor="middle">0</text><text x="490" y="132" fill="#eef2f7" font-size="32" font-weight="700" text-anchor="middle">P</text><text x="320" y="126" fill="#9aa6b6" font-size="12" text-anchor="middle">The car's cluster or another app</text></g><g class="aa-cluster" data-on><rect width="640" height="240" fill="#eceff1"/><path d="M0 60H640M0 130H640M0 200H640M90 0V240M210 0V240M330 0V240M470 0V240M570 0V240M0 240L240 0M380 240L640 20" stroke="#fff" stroke-width="7" fill="none"/><path d="M520 0h120v52q-60 20-120-14z" fill="#a9d6f5"/><path d="M0 0h78v48H0zM222 142h96v46h-96z" fill="#cfe9d2"/><path d="M330 214V130H470V60H560" stroke="#5b2fd6" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M330 196l11 24-11-6-11 6z" fill="#17b2c4" stroke="#fff" stroke-width="2"/><rect x="432" y="150" width="176" height="52" rx="12" fill="#101418"/><path d="M452 188v-12q0-8 8-8h12m-6-7l7 7-7 7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="488" y="184" fill="#fff" font-size="21" font-weight="700">350 m</text></g></svg></div>
+      <div class="bezel centre"><svg viewBox="0 0 360 480" role="group" aria-label="Illustration of the centre screen with Android Auto"><rect width="360" height="480" fill="#e9edf0"/>
+<g class="aa-main"><rect y="-10" width="360" height="490" fill="#eceff1"/><path d="M0 70H360M0 170H360M0 270H360M70 0V400M180 0V400M290 0V400M0 330L330 0" stroke="#fff" stroke-width="7"/><path d="M236 40h124v96q-70 8-124-30z" fill="#a9d6f5"/><path d="M180 262V170H290V70" stroke="#5b2fd6" stroke-width="8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M180 246l11 24-11-6-11 6z" fill="#17b2c4" stroke="#fff" stroke-width="2"/>
+<rect x="8" y="340" width="344" height="86" rx="12" fill="#dcd9e4"/><rect x="22" y="356" width="150" height="10" rx="5" fill="#6b6478"/><rect x="22" y="374" width="96" height="8" rx="4" fill="#9a94a6"/><rect x="22" y="394" width="44" height="22" rx="7" fill="#6b6478"/><rect x="282" y="350" width="60" height="66" rx="9" fill="#8f88a0"/>
+<rect x="6" y="434" width="348" height="40" rx="20" fill="#fff"/><circle cx="26" cy="454" r="7" fill="#7b9cf0"/><g fill="#3c4043"><circle cx="44" cy="450" r="2.6"/><circle cx="52" cy="450" r="2.6"/><circle cx="44" cy="458" r="2.6"/><circle cx="52" cy="458" r="2.6"/></g><circle cx="170" cy="454" r="12" fill="#ea4335"/><circle cx="200" cy="454" r="12" fill="#25a55f"/><circle cx="230" cy="454" r="12" fill="#33b6e8"/><text x="342" y="459" font-size="14" font-weight="600" fill="#202124" text-anchor="end">12:14</text>
+<g id="demo-cluster" role="button" tabindex="0" aria-pressed="true" aria-label="Android Auto on the cluster"><circle class="b-cluster" cx="80" cy="454" r="14" fill="#80868b"/><path d="M73 459a8 8 0 1 1 14 0M80 455l4-4" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/><path class="slash" d="M73 447l14 15" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></g>
+<g id="demo-full" role="button" tabindex="0" aria-pressed="false" aria-label="Full screen"><circle class="b-full" cx="114" cy="454" r="14" fill="#80868b"/><rect x="108.500" y="446" width="11" height="16" rx="2" stroke="#fff" stroke-width="1.8" fill="none"/><path d="M111.500 458.500h5" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></g></g>
+<g class="car-bar" data-on><rect y="442.500" width="360" height="37.500" fill="#dfe5ec"/><g fill="#3a4048" font-size="13" font-weight="700" text-anchor="middle"><path d="M22 461l9-8 9 8v9H22z"/><text x="108" y="466">24°</text><circle cx="180" cy="461" r="10" fill="none" stroke="#3a4048" stroke-width="2.500"/><text x="252" y="466">21°</text><rect x="318" y="454" width="14" height="14" rx="2"/></g></g></svg></div>
+      <figcaption>Illustration. Press the blue and grey buttons on the centre screen: they do the same on the car.</figcaption>
+    </figure>
+  </div></section>
+
+  <section id="recursos"><div class="wrap">
+    <h2>What it does</h2><p class="sub">Everything the original Android Auto does on the centre screen is still there. This is what changes.</p>
+    <div class="grid">
+<article class="card"><div class="icon" style="background:rgba(77,163,255,.15);color:var(--route)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 14 4-4"/></svg></div><h3>A map across the cluster</h3><p>The phone draws a second map for the cluster, at 1920 × 720, with no borders and no need to start a route.</p></article>
+<article class="card"><div class="icon" style="background:rgba(255,122,46,.15);color:var(--warm)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg></div><h3>You decide who gets the cluster</h3><p>A button on Android Auto's bar allows or denies it. If another app opens on top, such as Waze, Android Auto steps aside and only comes back when you press the button.</p></article>
+<article class="card"><div class="icon" style="background:rgba(138,123,191,.18);color:var(--mid)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 17h6"/></svg></div><h3>With or without the car's bar</h3><p>Another button switches between full screen and a view that keeps the car's bottom bar at hand, with climate and volume. The picture is redrawn at the right height, not stretched.</p></article>
+<article class="card"><div class="icon" style="background:rgba(61,220,151,.15);color:var(--energy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500a10 10 0 0 1 14 0M8 16a5.500 5.500 0 0 1 8 0"/><circle cx="12" cy="19" r=".5"/></svg></div><h3>Wireless over the car's Wi-Fi</h3><p>It uses the network the car already runs, and does not reconfigure it.</p></article>
+<article class="card"><div class="icon" style="background:rgba(242,184,75,.15);color:var(--fuel)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Car data for the phone</h3><p>Speed, gear, parking brake and GPS reach the phone. Read only: nothing is written to the vehicle.</p></article>
+<article class="card"><div class="icon" style="background:rgba(255,90,95,.14);color:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg></div><h3>Back to the original in one click</h3><p>The original app is not removed, only disabled. This page switches between the two whenever you like.</p></article>
+    </div>
+  </div></section>
+
+  <section id="limites"><div class="wrap">
+    <h2>Limitations</h2><p class="sub">This is a personal project, tested on one car with one phone. See what was checked before you install it.</p>
+    <table class="status"><tbody>
+<tr class=ok><td>Wireless connection, with a Pixel 10a</td><td>Tested</td></tr>
+<tr class=ok><td>Picture on the centre screen and the cluster, at 1920 × 720</td><td>Tested</td></tr>
+<tr class=ok><td>Cluster button, and stepping aside when Waze opens on top</td><td>Tested</td></tr>
+<tr class=ok><td>Switching between full screen and the car's bar</td><td>Tested</td></tr>
+<tr><td>USB cable connection</td><td>Not tested</td></tr>
+<tr><td>Sound, microphone and calls over long use</td><td>Not tested</td></tr>
+<tr><td>Reconnecting after the car is switched off</td><td>Not tested</td></tr>
+<tr><td>Other phones, cars and head unit versions</td><td>Not tested</td></tr>
+    </tbody></table>
+    <div class="limits">
+<div class="fact"><h3>You build your own APK</h3><p>The app contains the manufacturer's code and Android Auto key, which cannot be handed out. This project holds only the modification: the original comes from your own car.</p></div>
+<div class="fact"><h3>Made for one head unit version</h3><p>Written for the Jaecoo 7 with the Desay SV head unit, firmware SOP6. On another version the patch stops with an error if it does not find what it expects.</p></div>
+<div class="fact"><h3>The car's Wi-Fi must be on</h3><p>Its details are saved once, by this page. If you change the name or password, save them again.</p></div>
+<div class="fact"><h3>The cluster has no touch</h3><p>The map there is for looking. You control everything on the centre screen.</p></div>
+<div class="fact"><h3>Changing the view reconnects</h3><p>The picture size is agreed on connection. Switching between full screen and the car's bar reconnects the phone, which takes a few seconds.</p></div>
+<div class="fact"><h3>The phone knows the car is moving</h3><p>With the real speed, Android Auto applies its normal driving restrictions, such as limiting the keyboard.</p></div>
+<div class="fact"><h3>Volume and pairing stay with the car</h3><p>Without system privileges the app cannot change volume groups or pair phones. Use the car's own screens.</p></div>
+<div class="fact"><h3>Tunnels</h3><p>The position worked out without a GPS signal, exclusive to the original app, is not available.</p></div>
+    </div>
+  </div></section>
+
+  <section id="setup-section"><div class="wrap">
+    <h2>Set it up from the browser</h2><p class="sub">A USB cable and Chrome or Edge. The page copies the original app from your car, installs the one you built, grants the permissions and switches between the two.</p>
+    <ol class="steps">
+<li><strong>Turn on USB debugging</strong>In the car's engineering menu: see the <a href="https://jconfig.app/tutorial">tutorial</a>. Plug in a data cable and press Connect.</li>
+<li><strong>Save the original app</strong>The button below copies SVAndroidAuto.apk from the car to your computer.</li>
+<li><strong>Build your APK</strong>Download <a href="https://github.com/carlosrpg/android-auto-cluster-patcher/releases/latest">the project</a>, check <a href="https://github.com/carlosrpg/android-auto-cluster-patcher#gerar-o-seu-apk">what it needs</a> and run <code>bash patch.sh SVAndroidAuto.apk</code>. It takes about two minutes.</li>
+<li><strong>Install and switch</strong>Choose the APK you built, grant the permissions, save the car details and pick Android Auto on the cluster.</li>
+    </ol>
+    <div id="setup">
+      <div class="setup-head">
+        <div><strong>Head unit</strong> <span id="device"></span></div>
+        <div><button id="connect" class="btn primary">Connect</button><button id="disconnect" class="btn" hidden>Disconnect</button></div>
+      </div>
+      <div id="setup-status" role="status" aria-live="polite">Loading…</div>
+      <div class="grant app-row"><span class="grant-dot" aria-hidden="true"></span>
+        <div class="grant-body"><div class="grant-title">Original app</div><p>A copy of your car's Android Auto, to build your APK from.</p></div>
+        <div class="app-actions"><button id="save-original" class="btn small" disabled>Save to this computer</button></div>
+      </div>
+      <div id="app-row" class="grant app-row" data-state="unknown"><span class="grant-dot" aria-hidden="true"></span>
+        <div class="grant-body"><div class="grant-title">Android Auto on the cluster</div><p id="app-version"></p></div>
+        <div class="app-actions"><button id="choose-apk" class="btn small primary" disabled>Choose APK…</button><input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive" hidden></div>
+      </div>
+      <h3>Permissions and car details</h3>
+      <ul id="grant-list"></ul>
+      <div class="setup-foot"><button id="grant-all" class="btn primary" disabled>Grant everything missing</button></div>
+      <h3>Which Android Auto to use</h3>
+      <div class="mode">
+        <button id="mode-cluster" aria-pressed="false" disabled><strong>On the cluster</strong><span>Yours, with the map on the cluster.</span></button>
+        <button id="mode-native" aria-pressed="false" disabled><strong>Original</strong><span>The one that came with the car, without the cluster.</span></button>
+      </div>
+      <pre id="setup-log" hidden></pre>
+    </div>
+  </div></section>
+
+  <section id="faq" class="faq"><div class="wrap">
+    <h2>FAQ</h2>
+<details><summary>Do I need root?</summary><p>No. It runs as an ordinary app, which is why some of the original's functions are left out.</p></details>
+<details><summary>What if something goes wrong?</summary><p>Pick Original in the setup panel above. The original app comes back as it was and the other one is disabled. To type it yourself: <code>adb shell pm enable --user 0 com.google.android.projection.sink</code>.</p></details>
+<details><summary>Why is there no APK to download?</summary><p>It would carry the manufacturer's code and the key that identifies the car to Android Auto. Build your own and keep it to yourself.</p></details>
+<details><summary>What does this page run on my car?</summary><p>The commands are shown in the log and under each item. To install, and to read the car details, it uses a short script, <a href="../car-setup.sh">car-setup.sh</a>, which deletes what it copied when it ends. Nothing is sent anywhere: the Wi-Fi password moves from one place on the car to another and is never shown.</p></details>
+<details><summary>It won't connect, or the car isn't listed</summary><p>Use a data cable. If you have the Android tools installed, run <code>adb kill-server</code> and try again. On Windows the head unit may need Google's USB driver. Firefox and Safari have no WebUSB.</p></details>
+<details><summary>The phone is stuck on “Starting Android Auto”</summary><p>Check that the car's Wi-Fi is on and save the car details again. Also check that only one of the two Android Autos is on.</p></details>
+<details><summary>The map left the cluster</summary><p>Another app opened on top and Android Auto stepped aside. Press the cluster button on Android Auto's bottom bar.</p></details>
+<details><summary>Can I use it while driving?</summary><p>Set it up while parked. On the road, the cluster map is for a quick glance.</p></details>
+  </div></section>
+</main>
+<footer><div class="wrap"><span>An independent project, not affiliated with Google, Jaecoo, Chery or Desay SV. Android Auto is a trademark of Google LLC.</span><a href="https://github.com/carlosrpg/android-auto-cluster-patcher">Code on GitHub</a></div></footer>
+<script src="../demo.js" defer></script>
+<script type="module" src="../setup.js"></script>
+</body>
+</html>

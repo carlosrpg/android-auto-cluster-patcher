@@ -1,0 +1,91 @@
+name: Check, release and publish the page
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The APK itself is never built here: it needs the manufacturer's app, which must not reach this repository.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: No app, key or decoded code
+        run: |
+          bad=$(git ls-files | grep -iE '\.(apk|aab|dex|jar|so|keystore|jks|p12|pem|key|properties)$' || true)
+          bad+=$(git grep -lE 'BEGIN [A-Z ]*(PRIVATE KEY|CERTIFICATE)' -- . ':!.github' || true)
+          if [ -n "$bad" ]; then echo "Must not be published: $bad"; exit 1; fi
+
+      - name: Scripts parse
+        run: |
+          bash -n patch.sh && bash -n docs/installer/build-installer.sh && sh -n docs/car-setup.sh
+          python3 -m py_compile tools/apply.py
+          node --check docs/demo.js
+          node --input-type=module --check < docs/setup.js
+
+      - name: Java compiles
+        run: |
+          jar=$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)
+          export PATH="$JAVA_HOME_17_X64/bin:$PATH"
+          javac --release 8 -encoding UTF-8 -nowarn -Xlint:-options -cp "$jar" -d /tmp/app $(find src stubs -name '*.java')
+          javac --release 8 -encoding UTF-8 -nowarn -Xlint:-options -cp "$jar" -d /tmp/setup docs/installer/*.java
+
+      - name: Page has every element its script uses
+        run: |
+          for page in docs/index.html docs/en/index.html; do
+            for id in connect disconnect device setup-status app-row app-version save-original choose-apk apk-file grant-list grant-all mode-native mode-cluster setup-log demo-cluster demo-full; do
+              grep -q "id=\"$id\"" "$page" || { echo "$page: missing #$id"; exit 1; }
+            done
+          done
+
+  # A release for each new VERSION_NAME in patch.sh: a zip of this project, to be run on the visitor's own APK.
+  release:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create the release if this version has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^VERSION_CODE=[0-9]* VERSION_NAME=\([0-9.]*\)$/\1/p' patch.sh)
+          test -n "$version"
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version is already out"; exit 0; fi
+          name="android-auto-cluster-patcher-$version"
+          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD
+          gh release create "v$version" "$name.zip" --target "$GITHUB_SHA" --title "v$version" --notes "Baixe \`$name.zip\` e siga [a página](https://carlosrpg.github.io/android-auto-cluster-patcher/#setup-section). O APK não é distribuído: ele é gerado a partir do app do seu próprio carro.
+
+          Download \`$name.zip\` and follow [the page](https://carlosrpg.github.io/android-auto-cluster-patcher/en/#setup-section). The APK is not distributed: you build it from your own car's app."
+
+  pages:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v4

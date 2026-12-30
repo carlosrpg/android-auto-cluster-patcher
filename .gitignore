@@ -1,0 +1,10 @@
+/work/
+*.apk
+*.idsig
+*.keystore
+signing.properties
+*.jar
+*.class
+*.dex
+*.properties
+__pycache__/
